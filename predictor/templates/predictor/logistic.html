@@ -1,313 +1,214 @@
-<!DOCTYPE html>
-<html class="dark" lang="en">
+{% extends "predictor/base.html" %}
 
-<head>
-    <meta charset="utf-8" />
-    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
-    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap"
-        rel="stylesheet" />
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@100..700,0..1&display=swap"
-        rel="stylesheet" />
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
-        rel="stylesheet" />
-    <script id="tailwind-config">
-        tailwind.config = {
-            darkMode: "class",
-            theme: {
-                extend: {
-                    colors: {
-                        "primary": "#2b6cee",
-                        "background-light": "#f6f6f8",
-                        "background-dark": "#101622",
-                    },
-                    fontFamily: {
-                        "display": ["Space Grotesk"]
-                    },
-                    borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
-                },
-            },
-        }
-    </script>
-    <title>PredictAI - Logistic Regression</title>
-</head>
+{% block title %}Logistic Regression — AI Predictor{% endblock %}
 
-<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 min-h-screen">
-    <div class="relative flex h-auto min-h-screen w-full flex-col overflow-x-hidden">
-        <div class="layout-container flex h-full grow flex-col">
-            <header
-                class="flex items-center justify-between whitespace-nowrap border-b border-solid border-slate-200 dark:border-slate-800 px-10 py-4 bg-white/5 backdrop-blur-md sticky top-0 z-50">
-                <div class="flex items-center gap-4 text-primary">
-                    <div class="size-8 flex items-center justify-center">
-                        <span class="material-symbols-outlined text-3xl">query_stats</span>
-                    </div>
-                    <h2 class="text-slate-900 dark:text-white text-xl font-bold leading-tight tracking-[-0.015em]">
-                        PredictAI</h2>
-                </div>
-                <div class="flex flex-1 justify-end gap-8">
-                    <nav class="flex items-center gap-9">
-                        <a class="text-slate-600 dark:text-slate-300 hover:text-primary dark:hover:text-primary text-sm font-medium transition-colors"
-                            href="{% url 'home' %}">Dashboard</a>
-                        <a class="text-primary text-sm font-medium border-b-2 border-primary pb-1" href="#">Models</a>
-                        <a class="text-slate-600 dark:text-slate-300 hover:text-primary dark:hover:text-primary text-sm font-medium transition-colors"
-                            href="#">Datasets</a>
-                        <a class="text-slate-600 dark:text-slate-300 hover:text-primary dark:hover:text-primary text-sm font-medium transition-colors"
-                            href="#">Reports</a>
-                    </nav>
-                    <div class="flex items-center gap-4">
-                        <button
-                            class="flex min-w-[84px] cursor-pointer items-center justify-center rounded-lg h-10 px-4 bg-primary text-white text-sm font-bold transition-all hover:brightness-110 active:scale-95">
-                            Profile
-                        </button>
-                        <div class="bg-slate-200 dark:bg-slate-800 aspect-square bg-cover rounded-full size-10 border border-slate-300 dark:border-slate-700"
-                            data-alt="User profile avatar placeholder"
-                            style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuB5GxcnBJXG5tIW3kHZgfreILl2IttT9IsAPxJX09260fWFC9rxG5gfij50xUsHyXbufdH9dy2zf4cl1fkEi2kcgsQHvC-MCi27VmHgg85qrcvxzQrJeUou_Q922ARCZg6xjfnICo2vzE_tSVehtD6epCVbeR3Pur0WVoUxHZmvo0W26aE4Q9RufMft5LSKBWkZl7FF2S-KRs6fjdrhBtmig7oKaBpqhjrcVGHmZSLuuur0hd1thrPiZRpxX65LHjvOvsykJt3cJ6wN");'>
-                        </div>
-                    </div>
-                </div>
-            </header>
-            <main class="flex flex-1 justify-center py-8">
-                <div class="layout-content-container flex flex-col max-w-[1200px] w-full px-6 md:px-10">
-                    <div class="flex flex-wrap items-center gap-2 mb-6">
-                        <a class="text-slate-500 dark:text-slate-400 text-sm font-medium hover:text-primary"
-                            href="{% url 'home' %}">Dashboard</a>
-                        <span class="material-symbols-outlined text-sm text-slate-500">chevron_right</span>
-                        <a class="text-slate-500 dark:text-slate-400 text-sm font-medium hover:text-primary"
-                            href="#">Models</a>
-                        <span class="material-symbols-outlined text-sm text-slate-500">chevron_right</span>
-                        <span class="text-primary text-sm font-medium">Logistic Regression</span>
-                    </div>
-                    <div class="flex flex-wrap justify-between items-start gap-6 mb-10">
-                        <div class="flex flex-col gap-2">
-                            <h1 class="text-slate-900 dark:text-white text-4xl font-bold tracking-tight">Laptop Purchase
-                                Prediction</h1>
-                            <p class="text-slate-600 dark:text-slate-400 text-lg">Binary Classification Model for
-                                Customer Intent Analysis using Logistic Regression</p>
-                        </div>
-                        <a href="{% url 'home' %}"
-                            class="flex items-center gap-2 rounded-lg h-11 px-5 bg-slate-200 dark:bg-slate-800 text-slate-900 dark:text-white text-sm font-bold transition-all hover:bg-slate-300 dark:hover:bg-slate-700">
-                            <span class="material-symbols-outlined text-lg">arrow_back</span>
-                            Back to Dashboard
-                        </a>
-                    </div>
-                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-                        <div class="lg:col-span-7 flex flex-col gap-6">
-                            <form method="post" action="{% url 'logistic' %}"
-                                class="bg-white/5 dark:bg-slate-900/40 border border-slate-200 dark:border-slate-800 rounded-xl p-6 backdrop-blur-sm">
-                                {% csrf_token %}
-                                <h2
-                                    class="text-slate-900 dark:text-white text-xl font-bold mb-6 flex items-center gap-2">
-                                    <span class="material-symbols-outlined text-primary">tune</span>
-                                    Model Input Parameters
-                                </h2>
-                                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                                    <div class="flex flex-col gap-2">
-                                        <label class="text-slate-700 dark:text-slate-300 text-sm font-medium">Price
-                                            (₹ INR)</label>
-                                        <input name="price" value="{{ inputs.price|default:'' }}" required
-                                            class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white h-12 px-4 focus:ring-2 focus:ring-primary/50 focus:border-primary outline-none transition-all"
-                                            placeholder="e.g. 85000" type="number" step="any" />
-                                    </div>
-                                    <div class="flex flex-col gap-2">
-                                        <label class="text-slate-700 dark:text-slate-300 text-sm font-medium">RAM
-                                            (GB)</label>
-                                        <input name="ram" value="{{ inputs.ram|default:'' }}" required
-                                            class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white h-12 px-4 focus:ring-2 focus:ring-primary/50 focus:border-primary outline-none transition-all"
-                                            placeholder="e.g. 16" type="number" step="any" />
-                                    </div>
-                                    <div class="flex flex-col gap-2">
-                                        <label class="text-slate-700 dark:text-slate-300 text-sm font-medium">Storage
-                                            (GB)</label>
-                                        <input name="storage" value="{{ inputs.storage|default:'' }}" required
-                                            class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white h-12 px-4 focus:ring-2 focus:ring-primary/50 focus:border-primary outline-none transition-all"
-                                            placeholder="e.g. 512" type="number" step="any" />
-                                    </div>
-                                    <div class="flex flex-col gap-2">
-                                        <label class="text-slate-700 dark:text-slate-300 text-sm font-medium">Processor
-                                            Score (1-100)</label>
-                                        <input name="processor" value="{{ inputs.processor|default:'' }}" required
-                                            class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white h-12 px-4 focus:ring-2 focus:ring-primary/50 focus:border-primary outline-none transition-all"
-                                            placeholder="e.g. 85" type="number" step="any" />
-                                    </div>
-                                    <div class="flex flex-col gap-2">
-                                        <label class="text-slate-700 dark:text-slate-300 text-sm font-medium">Screen
-                                            Size (Inches)</label>
-                                        <input name="screen_size" value="{{ inputs.screen_size|default:'' }}" required
-                                            class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white h-12 px-4 focus:ring-2 focus:ring-primary/50 focus:border-primary outline-none transition-all"
-                                            placeholder="e.g. 15.6" type="number" step="any" />
-                                    </div>
-                                    <div class="flex flex-col gap-2">
-                                        <label class="text-slate-700 dark:text-slate-300 text-sm font-medium">Weight
-                                            (kg)</label>
-                                        <input name="weight" value="{{ inputs.weight|default:'' }}" required
-                                            class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white h-12 px-4 focus:ring-2 focus:ring-primary/50 focus:border-primary outline-none transition-all"
-                                            placeholder="e.g. 1.8" type="number" step="any" />
-                                    </div>
-                                    <div class="flex flex-col gap-2">
-                                        <label class="text-slate-700 dark:text-slate-300 text-sm font-medium">Battery
-                                            (Wh)</label>
-                                        <input name="battery" value="{{ inputs.battery|default:'' }}" required
-                                            class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white h-12 px-4 focus:ring-2 focus:ring-primary/50 focus:border-primary outline-none transition-all"
-                                            placeholder="e.g. 60" type="number" step="any" />
-                                    </div>
-                                </div>
-                                <div
-                                    class="flex flex-wrap gap-8 mt-8 border-t border-slate-200 dark:border-slate-800 pt-6">
-                                    <label class="inline-flex items-center cursor-pointer">
-                                        {% if inputs.touchscreen %}
-                                        <input name="touchscreen" type="checkbox" checked class="sr-only peer" />
-                                        {% else %}
-                                        <input name="touchscreen" type="checkbox" class="sr-only peer" />
-                                        {% endif %}
-                                        <div
-                                            class="relative w-11 h-6 bg-slate-300 dark:bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary">
-                                        </div>
-                                        <span
-                                            class="ms-3 text-sm font-medium text-slate-700 dark:text-slate-300">Touchscreen</span>
-                                    </label>
-                                    <label class="inline-flex items-center cursor-pointer">
-                                        {% if inputs.gpu %}
-                                        <input name="gpu" type="checkbox" checked class="sr-only peer" />
-                                        {% else %}
-                                        <input name="gpu" type="checkbox" class="sr-only peer" />
-                                        {% endif %}
-                                        <div
-                                            class="relative w-11 h-6 bg-slate-300 dark:bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary">
-                                        </div>
-                                        <span
-                                            class="ms-3 text-sm font-medium text-slate-700 dark:text-slate-300">Dedicated
-                                            GPU</span>
-                                    </label>
-                                </div>
-                                <button type="submit"
-                                    class="w-full mt-8 flex items-center justify-center gap-2 rounded-lg h-14 bg-primary text-white text-lg font-bold transition-all hover:brightness-110 shadow-lg shadow-primary/25">
-                                    <span class="material-symbols-outlined">bolt</span>
-                                    Predict Purchase Likelihood
-                                </button>
-                            </form>
-                        </div>
-                        <div class="lg:col-span-5 flex flex-col gap-6">
-
-                            {% if prediction %}
-
-                            <div
-                                class="bg-white/5 dark:bg-slate-900/40 border-2 border-primary/30 rounded-xl p-8 backdrop-blur-md relative overflow-hidden flex flex-col items-center justify-center text-center">
-                                <div
-                                    class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-primary to-transparent">
-                                </div>
-                                <div class="mb-6 relative">
-
-                                    {% if prediction == 'YES' %}
-                                    <div
-                                        class="size-24 rounded-full bg-emerald-500/20 flex items-center justify-center border-2 border-emerald-500 shadow-[0_0_30px_rgba(16,185,129,0.3)]">
-                                        <span
-                                            class="material-symbols-outlined text-emerald-500 text-5xl">check_circle</span>
-                                    </div>
-                                    <div class="absolute -inset-4 rounded-full bg-emerald-500/10 blur-xl"></div>
-                                    {% else %}
-                                    <div
-                                        class="size-24 rounded-full bg-red-500/20 flex items-center justify-center border-2 border-red-500 shadow-[0_0_30px_rgba(239,68,68,0.3)]">
-                                        <span class="material-symbols-outlined text-red-500 text-5xl">cancel</span>
-                                    </div>
-                                    <div class="absolute -inset-4 rounded-full bg-red-500/10 blur-xl"></div>
-                                    {% endif %}
-
-                                </div>
-                                <h3
-                                    class="text-slate-500 dark:text-slate-400 text-sm font-bold uppercase tracking-widest mb-2">
-                                    Prediction Result</h3>
-                                <div class="text-slate-900 dark:text-white text-4xl font-black mb-4">{{ prediction }}
-                                </div>
-
-                                {% if prediction == 'YES' %}
-                                <div class="text-emerald-500 text-xl font-bold mb-6">Customer likely to purchase</div>
-                                {% else %}
-                                <div class="text-red-500 text-xl font-bold mb-6">Customer unlikely to purchase</div>
-                                {% endif %}
-
-                                <div class="w-full space-y-4">
-                                    <div class="flex justify-between items-center text-sm">
-                                        <span class="text-slate-600 dark:text-slate-400">Confidence Score</span>
-                                        <span class="text-slate-900 dark:text-white font-bold">{{ confidence }}%</span>
-                                    </div>
-                                    <div class="w-full bg-slate-200 dark:bg-slate-800 rounded-full h-2">
-
-                                        {% if prediction == 'YES' %}
-                                        <div class="bg-emerald-500 h-2 rounded-full shadow-[0_0_10px_rgba(16,185,129,0.5)]"
-                                            style="--w: {{ confidence }}%; width: var(--w);"></div>
-                                        {% else %}
-                                        <div class="bg-red-500 h-2 rounded-full shadow-[0_0_10px_rgba(239,68,68,0.5)]"
-                                            style="--w: {{ confidence }}%; width: var(--w);"></div>
-                                        {% endif %}
-
-                                    </div>
-                                    <div
-                                        class="pt-6 border-t border-slate-200 dark:border-slate-800 flex flex-col gap-3">
-                                        <div
-                                            class="flex justify-between text-xs font-medium uppercase tracking-tighter text-slate-500">
-                                            <span>Feature Importance</span>
-                                            <span>Weight</span>
-                                        </div>
-                                        <div class="flex justify-between text-sm">
-                                            <span class="text-slate-700 dark:text-slate-300 italic">Price Point</span>
-                                            <span class="text-primary font-mono">+0.42</span>
-                                        </div>
-                                        <div class="flex justify-between text-sm">
-                                            <span class="text-slate-700 dark:text-slate-300 italic">RAM Capacity</span>
-                                            <span class="text-primary font-mono">+0.38</span>
-                                        </div>
-                                        <div class="flex justify-between text-sm">
-                                            <span class="text-slate-700 dark:text-slate-300 italic">GPU presence</span>
-                                            <span class="text-primary font-mono">+0.15</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            {% else %}
-
-                            <div
-                                class="bg-white/5 dark:bg-slate-900/40 border border-slate-200 dark:border-slate-800 rounded-xl p-8 backdrop-blur-md relative overflow-hidden flex flex-col items-center justify-center text-center h-full min-h-[400px]">
-                                <span
-                                    class="material-symbols-outlined text-6xl text-slate-300 dark:text-slate-600 mb-4">analytics</span>
-                                <h3 class="text-slate-900 dark:text-white text-xl font-bold mb-2">Awaiting Input</h3>
-                                <p class="text-slate-500 dark:text-slate-400">Enter the laptop specifications on the
-                                    left to generate a purchase likelihood prediction.</p>
-                            </div>
-
-                            {% endif %}
-
-
-                            <div
-                                class="bg-white/5 dark:bg-slate-900/40 border border-slate-200 dark:border-slate-800 rounded-xl p-6 backdrop-blur-sm">
-                                <h4 class="text-slate-900 dark:text-white font-bold mb-4 flex items-center gap-2">
-                                    <span class="material-symbols-outlined text-sm text-slate-400">info</span>
-                                    Model Insights
-                                </h4>
-                                <p class="text-slate-600 dark:text-slate-400 text-sm leading-relaxed">
-                                    This Logistic Regression model uses a sigmoid function to map predicted values to
-                                    probabilities. For this dataset, high weight is assigned to the Price/RAM ratio as a
-                                    primary driver for customer conversion.
-                                </p>
-                                <div class="mt-4 flex gap-2">
-                                    <span
-                                        class="px-2 py-1 bg-primary/10 text-primary text-[10px] font-bold rounded uppercase">R-Squared:
-                                        0.89</span>
-                                    <span
-                                        class="px-2 py-1 bg-primary/10 text-primary text-[10px] font-bold rounded uppercase">MSE:
-                                        0.04</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </main>
-            <footer class="border-t border-slate-200 dark:border-slate-800 py-10 px-10 text-center">
-                <p class="text-slate-500 dark:text-slate-500 text-sm">© 2024 PredictAI ML Laboratory. All rights
-                    reserved.</p>
-            </footer>
+{% block content %}
+<div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+    <!-- Breadcrumb & Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+        <div>
+            <nav class="flex items-center gap-1.5 text-xs text-slate-500 mb-2">
+                <a href="{% url 'home' %}" class="hover:text-primary-600 transition-colors">Overview</a>
+                <span class="material-symbols-outlined text-sm">chevron_right</span>
+                <span class="text-primary-600 font-semibold">Logistic Regression</span>
+            </nav>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">Laptop Purchase Prediction</h1>
+            <p class="text-sm text-slate-600 mt-1">Binary classification for customer purchase intent using Logistic Regression.</p>
         </div>
+        <a href="{% url 'home' %}"
+           class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-xs font-semibold transition-colors self-start shadow-sm">
+            <span class="material-symbols-outlined text-base">arrow_back</span>
+            Back to Overview
+        </a>
     </div>
-</body>
 
-</html>
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Input Form -->
+        <section class="lg:col-span-7 surface-card rounded-2xl p-6 sm:p-8">
+            <div class="flex items-center justify-between gap-2 pb-4 mb-6 border-b border-slate-200">
+                <div class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-primary-600">tune</span>
+                    <h2 class="text-lg font-bold text-slate-900">Model Input Parameters</h2>
+                </div>
+                <button type="button" id="fill-sample-logistic"
+                        class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors cursor-pointer">
+                    <span class="material-symbols-outlined text-sm">magic_button</span>
+                    Fill Sample
+                </button>
+            </div>
+
+            <form method="post" action="{% url 'logistic' %}">
+                {% csrf_token %}
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <div>
+                        <label for="price" class="block text-xs font-semibold text-slate-700 mb-1.5">Price (&#8377; INR)</label>
+                        <input id="price" name="price" value="{{ inputs.price|default:'' }}" required
+                               class="input-light w-full rounded-xl h-11 px-3.5 text-sm tabular-nums"
+                               placeholder="e.g. 85000" type="number" step="any" />
+                    </div>
+                    <div>
+                        <label for="ram" class="block text-xs font-semibold text-slate-700 mb-1.5">RAM (GB)</label>
+                        <input id="ram" name="ram" value="{{ inputs.ram|default:'' }}" required
+                               class="input-light w-full rounded-xl h-11 px-3.5 text-sm tabular-nums"
+                               placeholder="e.g. 16" type="number" step="any" />
+                    </div>
+                    <div>
+                        <label for="storage" class="block text-xs font-semibold text-slate-700 mb-1.5">Storage (GB)</label>
+                        <input id="storage" name="storage" value="{{ inputs.storage|default:'' }}" required
+                               class="input-light w-full rounded-xl h-11 px-3.5 text-sm tabular-nums"
+                               placeholder="e.g. 512" type="number" step="any" />
+                    </div>
+                    <div>
+                        <label for="processor" class="block text-xs font-semibold text-slate-700 mb-1.5">Processor Score (1–100)</label>
+                        <input id="processor" name="processor" value="{{ inputs.processor|default:'' }}" required
+                               class="input-light w-full rounded-xl h-11 px-3.5 text-sm tabular-nums"
+                               placeholder="e.g. 85" type="number" step="any" />
+                    </div>
+                    <div>
+                        <label for="screen_size" class="block text-xs font-semibold text-slate-700 mb-1.5">Screen Size (Inches)</label>
+                        <input id="screen_size" name="screen_size" value="{{ inputs.screen_size|default:'' }}" required
+                               class="input-light w-full rounded-xl h-11 px-3.5 text-sm tabular-nums"
+                               placeholder="e.g. 15.6" type="number" step="any" />
+                    </div>
+                    <div>
+                        <label for="weight" class="block text-xs font-semibold text-slate-700 mb-1.5">Weight (kg)</label>
+                        <input id="weight" name="weight" value="{{ inputs.weight|default:'' }}" required
+                               class="input-light w-full rounded-xl h-11 px-3.5 text-sm tabular-nums"
+                               placeholder="e.g. 1.8" type="number" step="any" />
+                    </div>
+                    <div>
+                        <label for="battery" class="block text-xs font-semibold text-slate-700 mb-1.5">Battery (Wh)</label>
+                        <input id="battery" name="battery" value="{{ inputs.battery|default:'' }}" required
+                               class="input-light w-full rounded-xl h-11 px-3.5 text-sm tabular-nums"
+                               placeholder="e.g. 60" type="number" step="any" />
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap gap-8 mt-6 pt-6 border-t border-slate-200">
+                    <label class="inline-flex items-center cursor-pointer">
+                        <input id="touchscreen" name="touchscreen" type="checkbox" {% if inputs.touchscreen %}checked{% endif %} class="sr-only peer" />
+                        <div class="relative w-11 h-6 bg-slate-200 peer-focus:ring-2 peer-focus:ring-primary-200 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-600"></div>
+                        <span class="ms-3 text-sm font-medium text-slate-700">Touchscreen</span>
+                    </label>
+                    <label class="inline-flex items-center cursor-pointer">
+                        <input id="gpu" name="gpu" type="checkbox" {% if inputs.gpu %}checked{% endif %} class="sr-only peer" />
+                        <div class="relative w-11 h-6 bg-slate-200 peer-focus:ring-2 peer-focus:ring-primary-200 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-600"></div>
+                        <span class="ms-3 text-sm font-medium text-slate-700">Dedicated GPU</span>
+                    </label>
+                </div>
+
+                <button type="submit"
+                        class="w-full mt-7 py-3 px-4 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-sm">
+                    <span class="material-symbols-outlined text-lg">bolt</span>
+                    Predict Purchase Likelihood
+                </button>
+            </form>
+        </section>
+
+        <!-- Result & Insights -->
+        <aside class="lg:col-span-5 flex flex-col gap-6">
+            {% if prediction %}
+            <section class="surface-card rounded-2xl p-6 sm:p-8 text-center border-primary-200/80 bg-gradient-to-br from-white via-white to-primary-50/50">
+                <div class="mb-4 flex justify-center">
+                    {% if prediction == 'YES' %}
+                    <div class="size-16 rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600">
+                        <span class="material-symbols-outlined text-4xl">check_circle</span>
+                    </div>
+                    {% else %}
+                    <div class="size-16 rounded-full bg-rose-50 border border-rose-200 flex items-center justify-center text-rose-600">
+                        <span class="material-symbols-outlined text-4xl">cancel</span>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Prediction Result</p>
+                <div class="text-4xl font-bold font-mono text-slate-900 mb-2">{{ prediction }}</div>
+
+                {% if prediction == 'YES' %}
+                <p class="text-sm font-semibold text-emerald-600 mb-6">Customer likely to purchase</p>
+                {% else %}
+                <p class="text-sm font-semibold text-rose-600 mb-6">Customer unlikely to purchase</p>
+                {% endif %}
+
+                <div class="w-full space-y-2.5 text-left">
+                    <div class="flex justify-between items-center text-xs">
+                        <span class="text-slate-600 font-medium">Confidence Score</span>
+                        <span class="font-bold font-mono tabular-nums text-slate-900">{{ confidence }}%</span>
+                    </div>
+                    <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                        {% if prediction == 'YES' %}
+                        <div class="bg-emerald-500 h-2 rounded-full" style="width: {{ confidence }}%;"></div>
+                        {% else %}
+                        <div class="bg-rose-500 h-2 rounded-full" style="width: {{ confidence }}%;"></div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="mt-6 pt-5 border-t border-slate-200 space-y-2 text-left">
+                    <div class="flex justify-between text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                        <span>Key Drivers</span>
+                        <span>Relative Weight</span>
+                    </div>
+                    <div class="flex justify-between items-center px-3 py-2 rounded-lg bg-slate-50/80 text-xs">
+                        <span class="text-slate-700">Price Point</span>
+                        <span class="text-primary-600 font-mono font-semibold">+0.42</span>
+                    </div>
+                    <div class="flex justify-between items-center px-3 py-2 rounded-lg bg-slate-50/80 text-xs">
+                        <span class="text-slate-700">RAM Capacity</span>
+                        <span class="text-primary-600 font-mono font-semibold">+0.38</span>
+                    </div>
+                    <div class="flex justify-between items-center px-3 py-2 rounded-lg bg-slate-50/80 text-xs">
+                        <span class="text-slate-700">GPU Presence</span>
+                        <span class="text-primary-600 font-mono font-semibold">+0.15</span>
+                    </div>
+                </div>
+            </section>
+            {% else %}
+            <section class="surface-card rounded-2xl p-8 text-center flex flex-col items-center justify-center min-h-[280px]">
+                <div class="size-14 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 mb-4">
+                    <span class="material-symbols-outlined text-3xl">analytics</span>
+                </div>
+                <h3 class="text-base font-bold text-slate-900 mb-1">Awaiting Input</h3>
+                <p class="text-xs text-slate-500 max-w-xs leading-relaxed">
+                    Enter laptop specifications or click Fill Sample to generate a purchase likelihood prediction.
+                </p>
+            </section>
+            {% endif %}
+
+            <section class="surface-card rounded-2xl p-6">
+                <h3 class="font-bold text-sm text-slate-900 mb-2 flex items-center gap-2">
+                    <span class="material-symbols-outlined text-base text-primary-600">info</span>
+                    Model Insights
+                </h3>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    This Logistic Regression classifier uses a sigmoid function to map scaled hardware features to purchase probabilities, with price-to-RAM ratio as a primary driver.
+                </p>
+                <div class="mt-4 flex flex-wrap gap-2">
+                    <span class="px-2.5 py-1 bg-primary-50 border border-primary-100 text-primary-700 text-[11px] font-semibold font-mono rounded-lg">R²: 0.89</span>
+                    <span class="px-2.5 py-1 bg-slate-100 text-slate-700 text-[11px] font-semibold font-mono rounded-lg">MSE: 0.04</span>
+                </div>
+            </section>
+        </aside>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    (function () {
+        const btn = document.getElementById('fill-sample-logistic');
+        if (!btn) return;
+        btn.addEventListener('click', () => {
+            document.getElementById('price').value = '85000';
+            document.getElementById('ram').value = '16';
+            document.getElementById('storage').value = '512';
+            document.getElementById('processor').value = '85';
+            document.getElementById('screen_size').value = '15.6';
+            document.getElementById('weight').value = '1.8';
+            document.getElementById('battery').value = '65';
+            document.getElementById('touchscreen').checked = false;
+            document.getElementById('gpu').checked = true;
+        });
+    })();
+</script>
+{% endblock %}

@@ -1,370 +1,295 @@
-﻿<!DOCTYPE html>
-<html class="dark" lang="en">
+{% extends "predictor/base.html" %}
 
-<head>
-    <meta charset="utf-8" />
-    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
-    <title>Simple Linear Regression - AI Predictor</title>
-    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;display=swap"
-        rel="stylesheet" />
-    <link
-        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=swap"
-        rel="stylesheet" />
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script id="tailwind-config">
-        tailwind.config = {
-            darkMode: "class",
-            theme: {
-                extend: {
-                    colors: {
-                        "primary": "#2b6cee",
-                        "bg-dark": "#0c0f1d",
-                        "card-dark": "#111827",
-                        "card-border": "rgba(43,108,238,0.18)"
-                    },
-                    fontFamily: { "display": ["Space Grotesk", "sans-serif"] }
-                }
-            }
-        }
-    </script>
-    <style>
-        body {
-            background: #0c0f1d;
-            font-family: 'Space Grotesk', sans-serif;
-        }
+{% block title %}Simple Linear Regression — AI Predictor{% endblock %}
 
-        .glass {
-            background: rgba(17, 24, 39, 0.85);
-            border: 1px solid rgba(43, 108, 238, 0.15);
-            backdrop-filter: blur(10px);
-        }
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+{% endblock %}
 
-        .page-border {
-            border: 1px solid rgba(43, 108, 238, 0.35);
-            border-radius: 1rem;
-        }
-
-        .input-dark {
-            background: rgba(15, 20, 40, 0.8);
-            border: 1px solid rgba(43, 108, 238, 0.25);
-            color: #cbd5e1;
-        }
-
-        .input-dark:focus {
-            outline: none;
-            border-color: #2b6cee;
-        }
-
-        .predict-btn {
-            background: #2b6cee;
-            box-shadow: 0 4px 20px rgba(43, 108, 238, 0.5);
-        }
-
-        .predict-btn:hover {
-            background: #1f57d0;
-        }
-    </style>
-</head>
-
-<body class="min-h-screen text-slate-100 p-4 md:p-8">
-
-    <div class="max-w-5xl mx-auto page-border p-0 overflow-hidden">
-
-        <!-- Header -->
-        <header class="flex items-center justify-between px-6 py-3 border-b border-primary/20">
-            <div class="flex items-center gap-2">
-                <span class="material-symbols-outlined text-primary text-3xl">neurology</span>
-                <span class="font-bold text-base text-white">AI Predictor</span>
-            </div>
-            <nav class="hidden md:flex items-center gap-6 text-xs font-medium text-slate-400">
-                <a href="{% url 'home' %}" class="hover:text-white transition-colors">Dashboard</a>
-                <a href="#" class="text-primary font-semibold">Models</a>
-                <a href="#" class="hover:text-white transition-colors">Datasets</a>
-                <a href="#" class="hover:text-white transition-colors">Settings</a>
+{% block content %}
+<div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+    <!-- Breadcrumb & Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+        <div>
+            <nav class="flex items-center gap-1.5 text-xs text-slate-500 mb-2">
+                <a href="{% url 'home' %}" class="hover:text-primary-600 transition-colors">Overview</a>
+                <span class="material-symbols-outlined text-sm">chevron_right</span>
+                <span class="text-primary-600 font-semibold">Simple Linear Regression</span>
             </nav>
-            <div class="bg-primary/20 rounded-full p-0.5 border border-primary/30">
-                <img alt="Profile" class="w-8 h-8 rounded-full"
-                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuD-T619NKS9SUzz1q2gsp_JVKFhHEvV_9k-uUCFQPPAm1ObSB8NUN9sompYs-35qO96ooVCxM0Ju_gbO9pyWeUg4G5XLGIceLPd31Im0JgNHZvsMNvGtTbr7V7GcjvWfIv_yvzpBeBnHw44OHPD-cW4dO8XkKlL5F2t52-vCns1erxdPVIW8FYWsUhO5iKSrZ0G2h15uDw0bhw7GOn0mTIvt4q3Hm2iHrY9HC2w6-Un98gJrluXBvDKiNhfckN99A2GQDpQLk3Iykjx" />
-            </div>
-        </header>
-
-        <!-- Body -->
-        <div class="px-6 py-5">
-
-            <!-- Page Title Row -->
-            <div class="flex items-start justify-between mb-5">
-                <div>
-                    <h1 class="text-2xl font-bold text-white leading-tight">Simple Linear Regression</h1>
-                    <p class="text-primary text-xs font-medium mt-0.5">Mobile Data Usage Prediction Model</p>
-                </div>
-                <a href="{% url 'home' %}"
-                    class="flex items-center gap-1.5 px-3 py-1.5 glass text-slate-300 rounded-lg text-xs font-semibold hover:text-white transition-colors border border-primary/20">
-                    <span class="material-symbols-outlined text-sm">arrow_back</span>
-                    Back to Dashboard
-                </a>
-            </div>
-
-            <!-- Two-column grid -->
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-
-                <!-- LEFT COLUMN -->
-                <div class="flex flex-col gap-4">
-
-                    <!-- Model Configuration Card -->
-                    <div class="glass rounded-xl p-5">
-                        <h3 class="flex items-center gap-2 font-bold text-sm text-white mb-3">
-                            <span class="material-symbols-outlined text-primary text-base">analytics</span>
-                            Model Configuration
-                        </h3>
-                        <p class="text-slate-400 text-xs leading-relaxed mb-4">
-                            This model predicts daily data consumption based on the number of hours spent on a mobile
-                            device. Enter the average daily screen time below to generate a prediction.
-                        </p>
-                        <form method="POST" action="{% url 'slr' %}" class="flex flex-col gap-3">
-                            {% csrf_token %}
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-400 mb-1.5">Hours Per Day (Screen
-                                    Time)</label>
-                                <div class="relative">
-                                    <span
-                                        class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-base pointer-events-none">schedule</span>
-                                    <input name="hours" type="number" min="0" max="24" step="0.1" placeholder="e.g. 5.5"
-                                        value="{{ hours|default_if_none:'' }}" required
-                                        class="input-dark w-full pl-9 pr-3 py-2.5 rounded-lg text-sm" />
-                                </div>
-                            </div>
-                            <button type="submit"
-                                class="predict-btn w-full flex items-center justify-center gap-2 py-2.5 rounded-lg text-white font-semibold text-sm transition-all">
-                                <span class="material-symbols-outlined text-base">auto_awesome</span>
-                                Predict Data Usage
-                            </button>
-                        </form>
-                    </div>
-
-                    <!-- Regression Analysis Chart Card -->
-                    <div class="glass rounded-xl p-5 flex-1">
-                        <div class="flex items-center justify-between mb-4">
-                            <h3 class="font-bold text-sm text-white">Regression Analysis</h3>
-                            <div class="flex gap-3 text-[10px] text-slate-400">
-                                <span class="flex items-center gap-1">
-                                    <span class="inline-block w-4 h-0.5 bg-primary"></span>
-                                    Regression Line
-                                </span>
-                                <span class="flex items-center gap-1">
-                                    <span class="inline-block w-2 h-2 rounded-full bg-slate-400"></span>
-                                    Data Points
-                                </span>
-                            </div>
-                        </div>
-
-                        <!-- Chart with padded area for axis labels -->
-                        <div class="relative"
-                            style="padding-left: 28px; padding-bottom: 22px; padding-right: 4px; padding-top: 4px;">
-                            <!-- Y-axis label -->
-                            <div class="absolute left-0 top-1/2 -translate-y-1/2 -rotate-90 text-[9px] uppercase tracking-widest text-slate-500 whitespace-nowrap"
-                                style="transform-origin: center; left:-6px; top:50%;">
-                                Data Usage (GB)
-                            </div>
-                            <!-- Chart box -->
-                            <div class="relative w-full rounded-lg overflow-hidden border border-slate-800 bg-slate-950/50"
-                                style="aspect-ratio: 16/9;">
-                                <canvas id="slrChart" class="absolute inset-0 w-full h-full p-2"></canvas>
-                            </div>
-                            <!-- X-axis label -->
-                            <div class="text-center text-[9px] uppercase tracking-widest text-slate-500 mt-1">Hours Per
-                                Day</div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- RIGHT COLUMN -->
-                <div class="flex flex-col gap-4">
-
-                    <!-- Current Prediction Card (Blue Gradient) -->
-                    <div class="relative overflow-hidden rounded-xl p-6 text-white"
-                        style="background: linear-gradient(135deg, #1a3a8f 0%, #2b6cee 60%, #1e4fc2 100%);">
-                        <!-- Background icon -->
-                        <div class="absolute right-3 top-3 opacity-10">
-                            <span class="material-symbols-outlined" style="font-size: 100px;">bubble_chart</span>
-                        </div>
-                        <p class="text-[10px] font-bold uppercase tracking-[0.2em] opacity-70 mb-3">Current Prediction
-                        </p>
-                        <div class="mb-1">
-                            <span class="font-black leading-none" style="font-size: 3.5rem;">
-                                {% if prediction != None %}
-                                {{ prediction }} GB
-                                {% else %}
-                                --- GB
-                                {% endif %}
-                            </span>
-                        </div>
-                        <p class="text-sm opacity-80 mb-5">Predicted Data Usage / Day</p>
-                        <div class="border-t border-white/20 pt-4 grid grid-cols-2 gap-4">
-                            <div>
-                                <p class="text-[10px] uppercase tracking-wider opacity-60 mb-1">Confidence Interval</p>
-                                <p class="font-bold text-lg">94.2%</p>
-                            </div>
-                            <div class="text-right">
-                                <p class="text-[10px] uppercase tracking-wider opacity-60 mb-1">R Value</p>
-                                <p class="font-bold text-lg" id="r2-score">---</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Model Insights Card -->
-                    <div class="glass rounded-xl p-5">
-                        <h4 class="font-bold text-sm text-white mb-4">Model Insights</h4>
-                        <div class="flex flex-col gap-4">
-                            <div class="flex gap-3 items-start">
-                                <div class="bg-primary/20 p-2 rounded-lg text-primary flex-shrink-0">
-                                    <span class="material-symbols-outlined text-base">trending_up</span>
-                                </div>
-                                <div>
-                                    <p class="text-xs font-semibold text-white">Positive Correlation</p>
-                                    <p class="text-[11px] text-slate-400 leading-snug mt-0.5">Every extra hour increases
-                                        usage by approx 0.85GB.</p>
-                                </div>
-                            </div>
-                            <div class="flex gap-3 items-start">
-                                <div class="bg-emerald-500/20 p-2 rounded-lg text-emerald-400 flex-shrink-0">
-                                    <span class="material-symbols-outlined text-base">database</span>
-                                </div>
-                                <div>
-                                    <p class="text-xs font-semibold text-white">Dataset Reliability</p>
-                                    <p class="text-[11px] text-slate-400 leading-snug mt-0.5">Trained on 50,000
-                                        recognized user logs.</p>
-                                </div>
-                            </div>
-                            <div class="flex gap-3 items-start">
-                                <div class="bg-amber-500/20 p-2 rounded-lg text-amber-400 flex-shrink-0">
-                                    <span class="material-symbols-outlined text-base">warning</span>
-                                </div>
-                                <div>
-                                    <p class="text-xs font-semibold text-white">Outlier Detection</p>
-                                    <p class="text-[11px] text-slate-400 leading-snug mt-0.5">High definition video
-                                        streaming may skew results.</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Next Steps Card -->
-                    <div class="glass rounded-xl p-5 border border-dashed border-primary/25">
-                        <div class="flex items-center justify-between mb-2">
-                            <h4 class="font-bold text-sm text-white">Next Steps</h4>
-                            <span
-                                class="text-[9px] px-2 py-0.5 bg-primary/20 text-primary rounded-full uppercase font-bold tracking-wider">Upgrade</span>
-                        </div>
-                        <p class="text-[11px] text-slate-400 leading-relaxed mb-4">
-                            Try our Multiple Linear Regression for more complex multi-variable analysis including app
-                            categories and network types.
-                        </p>
-                        <a href="{% url 'mlr' %}"
-                            class="block w-full text-center py-2 rounded-lg bg-slate-800 hover:bg-slate-700 transition-colors text-xs font-semibold text-slate-300 border border-slate-700">
-                            Upgrade Model
-                        </a>
-                    </div>
-
-                </div>
-            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">Simple Linear Regression</h1>
+            <p class="text-sm text-slate-600 mt-1">Predict daily mobile data consumption (GB) from daily screen time hours.</p>
         </div>
-
-        <!-- Footer -->
-        <footer
-            class="border-t border-slate-800 px-6 py-3 flex justify-between items-center text-[11px] text-slate-500">
-            <span> AI Predictor Engine v2.4.1</span>
-            <div class="flex gap-5">
-                <a href="#" class="hover:text-primary transition-colors">Documentation</a>
-                <a href="#" class="hover:text-primary transition-colors">API Keys</a>
-                <a href="#" class="hover:text-primary transition-colors">Terms of Service</a>
-            </div>
-        </footer>
-
+        <a href="{% url 'home' %}"
+           class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-xs font-semibold transition-colors self-start shadow-sm">
+            <span class="material-symbols-outlined text-base">arrow_back</span>
+            Back to Overview
+        </a>
     </div>
 
-    {{ meta_json|json_script:"metaData" }}
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left Column: Input + Chart -->
+        <div class="lg:col-span-7 flex flex-col gap-6">
+            <!-- Form Card -->
+            <section class="surface-card rounded-2xl p-6">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                    <h2 class="flex items-center gap-2 font-bold text-base text-slate-900">
+                        <span class="material-symbols-outlined text-primary-600 text-xl">tune</span>
+                        Model Configuration
+                    </h2>
+                    <button type="button" id="fill-sample-slr"
+                            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors cursor-pointer">
+                        <span class="material-symbols-outlined text-sm">magic_button</span>
+                        Fill Sample
+                    </button>
+                </div>
+                <p class="text-xs text-slate-600 leading-relaxed mb-5">
+                    Enter average daily screen time (0–24 hours) to estimate daily mobile data usage.
+                </p>
+                <form method="POST" action="{% url 'slr' %}" class="space-y-4">
+                    {% csrf_token %}
+                    <div>
+                        <label for="hours-input" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                            Hours Per Day (Screen Time)
+                        </label>
+                        <div class="relative">
+                            <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-lg pointer-events-none">schedule</span>
+                            <input id="hours-input" name="hours" type="number" min="0" max="24" step="0.1"
+                                   placeholder="e.g. 5.5" value="{{ hours|default_if_none:'' }}" required
+                                   class="input-light w-full pl-10 pr-4 py-2.5 rounded-xl text-sm tabular-nums" />
+                        </div>
+                    </div>
+                    <button type="submit"
+                            class="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-primary-600 hover:bg-primary-700 text-white font-semibold text-sm transition-colors cursor-pointer shadow-sm">
+                        <span class="material-symbols-outlined text-lg">auto_awesome</span>
+                        Predict Data Usage
+                    </button>
+                </form>
+            </section>
 
-    <script>
-        document.addEventListener("DOMContentLoaded", function () {
-            const metaScript = document.getElementById('metaData');
-            if (!metaScript) return;
+            <!-- Chart Card -->
+            <section class="surface-card rounded-2xl p-6 flex-1">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <h2 class="font-bold text-base text-slate-900">Regression Analysis</h2>
+                    <div class="flex items-center gap-4 text-xs text-slate-500">
+                        <span class="flex items-center gap-1.5">
+                            <span class="inline-block w-3.5 h-0.5 bg-primary-600"></span>
+                            Regression Line
+                        </span>
+                        <span class="flex items-center gap-1.5">
+                            <span class="inline-block size-2 rounded-full bg-slate-400"></span>
+                            Data Points
+                        </span>
+                        {% if prediction != None %}
+                        <span class="flex items-center gap-1.5">
+                            <span class="inline-block size-2.5 rounded-full bg-amber-500"></span>
+                            Your Prediction
+                        </span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="relative w-full rounded-xl border border-slate-200/80 bg-slate-50/70 p-3" style="aspect-ratio: 16/9;">
+                    <canvas id="slrChart" class="w-full h-full"></canvas>
+                </div>
+            </section>
+        </div>
 
-            try {
-                const meta = JSON.parse(metaScript.textContent);
+        <!-- Right Column: Prediction + Insights -->
+        <div class="lg:col-span-5 flex flex-col gap-6">
+            <!-- Prediction Card -->
+            <section class="surface-card rounded-2xl p-6 border-primary-200/80 bg-gradient-to-br from-white via-white to-primary-50/70">
+                <div class="flex items-center justify-between mb-3">
+                    <p class="text-xs font-semibold uppercase tracking-wider text-primary-700">Current Prediction</p>
+                    {% if prediction != None %}
+                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-semibold">
+                        <span class="size-1.5 rounded-full bg-emerald-500"></span>
+                        Calculated
+                    </span>
+                    {% else %}
+                    <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold">Awaiting Input</span>
+                    {% endif %}
+                </div>
 
-                // Update R2 score in UI
-                if (meta.r2) {
-                    document.getElementById('r2-score').textContent = meta.r2;
-                }
+                <div class="mb-1">
+                    <span class="font-bold font-mono tabular-nums text-slate-900 text-4xl sm:text-5xl tracking-tight">
+                        {% if prediction != None %}{{ prediction }} GB{% else %}— GB{% endif %}
+                    </span>
+                </div>
+                <p class="text-sm text-slate-600 mb-5">Predicted Daily Data Usage</p>
 
-                const ctx = document.getElementById('slrChart');
-                if (!ctx) return;
+                <div class="border-t border-slate-200/80 pt-4 grid grid-cols-2 gap-3">
+                    <div class="bg-slate-50/80 rounded-xl px-3.5 py-2.5 border border-slate-100">
+                        <p class="text-[11px] uppercase tracking-wider text-slate-500">Confidence</p>
+                        <p class="font-bold font-mono tabular-nums text-base text-slate-900 mt-0.5">94.2%</p>
+                    </div>
+                    <div class="bg-slate-50/80 rounded-xl px-3.5 py-2.5 border border-slate-100 text-right">
+                        <p class="text-[11px] uppercase tracking-wider text-slate-500">R² Score</p>
+                        <p class="font-bold font-mono tabular-nums text-base text-emerald-600 mt-0.5" id="r2-score">—</p>
+                    </div>
+                </div>
+            </section>
 
-                new Chart(ctx, {
-                    type: 'scatter',
-                    data: {
-                        datasets: [
-                            {
-                                type: 'line',
-                                label: 'Regression Line',
-                                data: meta.curve,
-                                borderColor: '#2b6cee',
-                                borderWidth: 2,
-                                fill: {
-                                    target: 'origin',
-                                    above: 'rgba(43, 108, 238, 0.12)',
-                                },
-                                pointRadius: 0,
-                                pointHoverRadius: 0,
-                                tension: 0
-                            },
-                            {
-                                type: 'scatter',
-                                label: 'Training Data',
-                                data: meta.points,
-                                backgroundColor: '#94a3b8',
-                                pointRadius: 3,
-                                pointHoverRadius: 5
-                            }
-                        ]
+            <!-- Model Insights -->
+            <section class="surface-card rounded-2xl p-6">
+                <h3 class="font-bold text-sm text-slate-900 mb-4">Model Insights</h3>
+                <div class="space-y-4">
+                    <div class="flex gap-3 items-start">
+                        <div class="bg-blue-50 border border-blue-100 p-2 rounded-lg text-blue-600 shrink-0">
+                            <span class="material-symbols-outlined text-base">trending_up</span>
+                        </div>
+                        <div>
+                            <p class="text-xs font-semibold text-slate-900">Positive Correlation</p>
+                            <p class="text-xs text-slate-600 leading-snug mt-0.5">Each additional hour of screen time increases predicted usage linearly.</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-3 items-start">
+                        <div class="bg-emerald-50 border border-emerald-100 p-2 rounded-lg text-emerald-600 shrink-0">
+                            <span class="material-symbols-outlined text-base">database</span>
+                        </div>
+                        <div>
+                            <p class="text-xs font-semibold text-slate-900">Trained Linear Fit</p>
+                            <p class="text-xs text-slate-600 leading-snug mt-0.5">Fitted using Ordinary Least Squares on mobile usage logs.</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-3 items-start">
+                        <div class="bg-amber-50 border border-amber-100 p-2 rounded-lg text-amber-600 shrink-0">
+                            <span class="material-symbols-outlined text-base">info</span>
+                        </div>
+                        <div>
+                            <p class="text-xs font-semibold text-slate-900">Streaming Outliers</p>
+                            <p class="text-xs text-slate-600 leading-snug mt-0.5">High-definition video streaming can push actual usage above the trend line.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Next Steps -->
+            <section class="surface-card rounded-2xl p-6 border-dashed">
+                <div class="flex items-center justify-between mb-2">
+                    <h3 class="font-bold text-sm text-slate-900">Need Multi-Feature Analysis?</h3>
+                    <span class="text-[10px] px-2 py-0.5 bg-primary-50 text-primary-700 rounded-full uppercase font-semibold">Next</span>
+                </div>
+                <p class="text-xs text-slate-600 leading-relaxed mb-4">
+                    Try Multiple Linear Regression to model outcomes across 7 simultaneous hardware parameters.
+                </p>
+                <a href="{% url 'mlr' %}"
+                   class="block w-full text-center py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 transition-colors text-xs font-semibold text-slate-800">
+                    Open Multiple Linear Regression
+                </a>
+            </section>
+        </div>
+    </div>
+</div>
+
+{{ meta_json|json_script:"metaData" }}
+{{ hours|default_if_none:"null"|json_script:"hoursData" }}
+{{ prediction|default_if_none:"null"|json_script:"predData" }}
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const sampleBtn = document.getElementById('fill-sample-slr');
+        const hoursInput = document.getElementById('hours-input');
+        if (sampleBtn && hoursInput) {
+            sampleBtn.addEventListener('click', () => {
+                hoursInput.value = '6.5';
+                hoursInput.focus();
+            });
+        }
+
+        const metaScript = document.getElementById('metaData');
+        if (!metaScript) return;
+
+        try {
+            const meta = JSON.parse(metaScript.textContent);
+            const userHours = JSON.parse(document.getElementById('hoursData').textContent);
+            const userPred = JSON.parse(document.getElementById('predData').textContent);
+
+            if (meta.r2 !== undefined) {
+                document.getElementById('r2-score').textContent = Number(meta.r2).toFixed(3);
+            }
+
+            const ctx = document.getElementById('slrChart');
+            if (!ctx) return;
+
+            const datasets = [
+                {
+                    type: 'line',
+                    label: 'Regression Line',
+                    data: meta.curve || [],
+                    borderColor: '#2563eb',
+                    borderWidth: 2.5,
+                    fill: {
+                        target: 'origin',
+                        above: 'rgba(37, 99, 235, 0.08)',
                     },
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        plugins: {
-                            legend: { display: false },
-                            tooltip: {
-                                backgroundColor: '#1e293b',
-                                titleColor: '#f8fafc',
-                                bodyColor: '#cbd5e1',
-                                borderColor: 'rgba(43, 108, 238, 0.35)',
-                                borderWidth: 1,
-                                padding: 10,
-                                displayColors: false,
-                                callbacks: {
-                                    label: (ctx) => `Hours: ${ctx.parsed.x}, GB: ${ctx.parsed.y}`
-                                }
-                            }
-                        },
-                        scales: {
-                            x: {
-                                grid: { color: 'rgba(30, 41, 59, 0.5)', drawBorder: false },
-                                ticks: { display: false }
-                            },
-                            y: {
-                                grid: { color: 'rgba(30, 41, 59, 0.5)', drawBorder: false },
-                                ticks: { display: false }
+                    pointRadius: 0,
+                    pointHoverRadius: 0,
+                    tension: 0
+                },
+                {
+                    type: 'scatter',
+                    label: 'Training Data',
+                    data: meta.points || [],
+                    backgroundColor: 'rgba(100, 116, 139, 0.6)',
+                    pointRadius: 3.5,
+                    pointHoverRadius: 5.5
+                }
+            ];
+
+            if (userHours !== null && userPred !== null) {
+                datasets.push({
+                    type: 'scatter',
+                    label: 'Your Prediction',
+                    data: [{ x: userHours, y: userPred }],
+                    backgroundColor: '#f59e0b',
+                    borderColor: '#ffffff',
+                    borderWidth: 2,
+                    pointRadius: 8.5,
+                    pointHoverRadius: 10.5
+                });
+            }
+
+            new Chart(ctx, {
+                type: 'scatter',
+                data: { datasets },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#ffffff',
+                            titleColor: '#0f172a',
+                            bodyColor: '#334155',
+                            borderColor: '#cbd5e1',
+                            borderWidth: 1,
+                            padding: 10,
+                            displayColors: false,
+                            callbacks: {
+                                label: (c) => `Hours: ${c.parsed.x}, Usage: ${c.parsed.y} GB`
                             }
                         }
+                    },
+                    scales: {
+                        x: {
+                            title: { display: true, text: 'Hours Per Day', color: '#64748b', font: { size: 11 } },
+                            grid: { color: '#e2e8f0' },
+                            border: { dash: [4, 4] },
+                            ticks: { color: '#64748b', font: { size: 11 } }
+                        },
+                        y: {
+                            title: { display: true, text: 'Data Usage (GB)', color: '#64748b', font: { size: 11 } },
+                            grid: { color: '#e2e8f0' },
+                            border: { dash: [4, 4] },
+                            ticks: { color: '#64748b', font: { size: 11 } }
+                        }
                     }
-                });
-            } catch (e) {
-                console.error("Failed to parse chart data:", e);
-            }
-        });
-    </script>
-
-</body>
-
-</html>
+                }
+            });
+        } catch (e) {
+            console.error("Failed to parse chart data:", e);
+        }
+    });
+</script>
+{% endblock %}

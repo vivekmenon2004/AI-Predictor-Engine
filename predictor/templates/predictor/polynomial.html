@@ -1,247 +1,166 @@
-<!DOCTYPE html>
-<html class="dark" lang="en">
+{% extends "predictor/base.html" %}
 
-<head>
-    <meta charset="utf-8" />
-    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
-    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap"
-        rel="stylesheet" />
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@100..700,0..1&display=swap"
-        rel="stylesheet" />
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
-        rel="stylesheet" />
-    <script id="tailwind-config">
-        tailwind.config = {
-            darkMode: "class",
-            theme: {
-                extend: {
-                    colors: {
-                        "primary": "#2b6cee",
-                        "background-light": "#f6f6f8",
-                        "background-dark": "#101622",
-                    },
-                    fontFamily: { "display": ["Space Grotesk"] },
-                    borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
-                },
-            },
-        }
-    </script>
-    <style>
-        body {
-            font-family: 'Space Grotesk', sans-serif;
-        }
+{% block title %}Polynomial Regression — AI Predictor{% endblock %}
 
-        .glass-card {
-            background: rgba(255, 255, 255, 0.03);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.05);
-        }
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+{% endblock %}
 
-        .glow-card {
-            background: linear-gradient(145deg, rgba(43, 108, 238, 0.1), rgba(43, 108, 238, 0.02));
-            border: 1px solid rgba(43, 108, 238, 0.3);
-            box-shadow: 0 0 20px rgba(43, 108, 238, 0.15);
-        }
-    </style>
-    <title>PredictAI – Polynomial Regression</title>
-</head>
-
-<body
-    class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 min-h-screen flex flex-col">
-
-    <!-- Header -->
-    <header
-        class="w-full border-b border-slate-200 dark:border-slate-800 bg-white/50 dark:bg-background-dark/50 backdrop-blur-md sticky top-0 z-50">
-        <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <div class="bg-primary p-1.5 rounded-lg">
-                    <span class="material-symbols-outlined text-white text-2xl">model_training</span>
-                </div>
-                <h1 class="text-xl font-bold tracking-tight">PredictiveAI</h1>
-            </div>
-            <nav class="hidden md:flex items-center gap-8">
-                <a class="text-sm font-medium hover:text-primary transition-colors" href="{% url 'home' %}">Models</a>
-                <a class="text-sm font-medium hover:text-primary transition-colors" href="#">Datasets</a>
-                <a class="text-sm font-medium hover:text-primary transition-colors text-primary border-b-2 border-primary pt-0.5"
-                    href="#">Analysis</a>
-                <a class="text-sm font-medium hover:text-primary transition-colors" href="#">Settings</a>
+{% block content %}
+<div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+    <!-- Breadcrumb & Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+        <div>
+            <nav class="flex items-center gap-1.5 text-xs text-slate-500 mb-2">
+                <a href="{% url 'home' %}" class="hover:text-primary-600 transition-colors">Overview</a>
+                <span class="material-symbols-outlined text-sm">chevron_right</span>
+                <span class="text-primary-600 font-semibold">Polynomial Regression</span>
             </nav>
-            <div class="flex items-center gap-4">
-                <a href="{% url 'home' %}"
-                    class="bg-primary hover:bg-primary/90 text-white px-4 py-2 rounded-lg text-sm font-bold transition-all flex items-center gap-2">
-                    <span class="material-symbols-outlined text-sm">dashboard</span>
-                    Dashboard
-                </a>
-                <div
-                    class="size-9 rounded-full bg-gradient-to-br from-primary to-purple-600 flex items-center justify-center text-white font-bold text-sm border border-slate-300 dark:border-slate-700">
-                    AI
-                </div>
-            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">Advertising Sales Prediction</h1>
+            <p class="text-sm text-slate-600 mt-1">Model non-linear ROI curves to estimate monthly sales from advertising spend.</p>
         </div>
-    </header>
+        <a href="{% url 'home' %}"
+           class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-xs font-semibold transition-colors self-start shadow-sm">
+            <span class="material-symbols-outlined text-base">arrow_back</span>
+            Back to Overview
+        </a>
+    </div>
 
-    <!-- Main -->
-    <main class="flex-grow max-w-7xl mx-auto px-6 py-10 w-full grid grid-cols-1 lg:grid-cols-12 gap-8">
-
-        <!-- Title Row -->
-        <div class="lg:col-span-12">
-            <nav class="flex text-sm text-slate-500 dark:text-slate-400 mb-4 gap-2">
-                <a class="hover:text-primary transition-colors" href="{% url 'home' %}">Workspace</a>
-                <span>/</span>
-                <a class="hover:text-primary transition-colors" href="#">Regression Models</a>
-                <span>/</span>
-                <span class="text-slate-900 dark:text-slate-200">Polynomial Sales Prediction</span>
-            </nav>
-            <h2 class="text-4xl font-bold mb-2">Advertising Sales Prediction</h2>
-            <p class="text-slate-600 dark:text-slate-400 max-w-2xl">Optimize your marketing strategy using polynomial
-                regression to find the sweet spot for budget allocation vs return on investment.</p>
-        </div>
-
-        <!-- Left Column: Inputs + Result -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Left Column: Input + Result -->
         <div class="lg:col-span-4 space-y-6">
-
-            <!-- Input Parameters -->
-            <section class="glass-card rounded-xl p-6">
-                <div class="flex items-center gap-2 mb-6">
-                    <span class="material-symbols-outlined text-primary">tune</span>
-                    <h3 class="text-lg font-bold">Input Parameters</h3>
+            <section class="surface-card rounded-2xl p-6">
+                <div class="flex items-center justify-between gap-2 mb-5">
+                    <div class="flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary-600">tune</span>
+                        <h2 class="text-base font-bold text-slate-900">Input Parameters</h2>
+                    </div>
+                    <button type="button" id="fill-sample-poly"
+                            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors cursor-pointer">
+                        <span class="material-symbols-outlined text-sm">magic_button</span>
+                        Fill Sample
+                    </button>
                 </div>
                 <form method="post" action="{% url 'polynomial' %}" class="space-y-4">
                     {% csrf_token %}
                     <div>
-                        <label class="block text-sm font-medium text-slate-400 mb-2">Advertising Budget (₹)</label>
+                        <label for="budget" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                            Advertising Budget (&#8377;)
+                        </label>
                         <div class="relative">
-                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500">₹</span>
-                            <input name="budget" value="{{ input_budget|default:'50' }}"
-                                class="w-full bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg py-3 pl-8 pr-4 focus:ring-2 focus:ring-primary outline-none transition-all text-slate-900 dark:text-slate-100"
-                                placeholder="e.g. 12500" type="number" step="any" required />
+                            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-sm font-medium">&#8377;</span>
+                            <input id="budget" name="budget" value="{{ input_budget|default:'50' }}"
+                                   class="input-light w-full rounded-xl py-2.5 pl-8 pr-4 text-sm tabular-nums"
+                                   placeholder="e.g. 12500" type="number" step="any" required />
                         </div>
                     </div>
                     <button type="submit"
-                        class="w-full bg-primary hover:bg-primary/90 text-white py-4 rounded-lg font-bold flex items-center justify-center gap-2 transition-transform active:scale-[0.98]">
-                        <span class="material-symbols-outlined">auto_fix_high</span>
+                            class="w-full py-3 px-4 rounded-xl bg-primary-600 hover:bg-primary-700 text-white font-semibold text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-sm">
+                        <span class="material-symbols-outlined text-lg">auto_fix_high</span>
                         Predict Sales
                     </button>
                 </form>
             </section>
 
             <!-- Result Card -->
-            <section class="glow-card rounded-xl p-6 relative overflow-hidden">
-                <div class="absolute -right-4 -top-4 opacity-10">
-                    <span class="material-symbols-outlined text-8xl text-primary">analytics</span>
-                </div>
-                <h3 class="text-sm font-bold text-primary uppercase tracking-widest mb-4">Predicted Results</h3>
+            <section class="surface-card rounded-2xl p-6 border-primary-200/80 bg-gradient-to-br from-white via-white to-primary-50/70">
+                <p class="text-xs font-semibold uppercase tracking-wider text-primary-700 mb-3">Predicted Result</p>
+                <p class="text-xs text-slate-500 mb-1">Estimated Monthly Sales</p>
                 {% if prediction != None %}
-                <div class="space-y-1">
-                    <p class="text-slate-400 text-sm">Estimated Monthly Sales</p>
-                    <p class="text-4xl font-bold">₹{{ prediction|floatformat:2 }}</p>
-                </div>
+                <p class="text-3xl sm:text-4xl font-bold font-mono tabular-nums text-slate-900 tracking-tight">&#8377;{{ prediction|floatformat:2 }}</p>
                 {% else %}
-                <div class="space-y-1">
-                    <p class="text-slate-400 text-sm">Estimated Monthly Sales</p>
-                    <p class="text-4xl font-bold text-slate-500">—</p>
-                </div>
+                <p class="text-3xl sm:text-4xl font-bold font-mono text-slate-300 tracking-tight">&#8377; —</p>
                 {% endif %}
-                <div class="mt-4 pt-4 border-t border-primary/20 flex items-center gap-2 text-emerald-500">
-                    <span class="material-symbols-outlined text-sm">trending_up</span>
-                    <span class="text-xs font-medium">R² = <span id="r2-card">—</span></span>
+                <div class="mt-5 pt-4 border-t border-slate-200/80 flex items-center gap-2 text-emerald-600">
+                    <span class="material-symbols-outlined text-base">trending_up</span>
+                    <span class="text-xs font-semibold font-mono tabular-nums">R² = <span id="r2-card">—</span></span>
                 </div>
-
             </section>
         </div>
 
         <!-- Right Column: Chart -->
         <div class="lg:col-span-8">
-            <div class="glass-card rounded-xl p-6 h-full flex flex-col">
-                <div class="flex items-center justify-between mb-6">
+            <section class="surface-card rounded-2xl p-6 flex flex-col">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
                     <div class="flex items-center gap-2">
-                        <span class="material-symbols-outlined text-primary">show_chart</span>
-                        <h3 class="text-lg font-bold">Regression Visualization</h3>
+                        <span class="material-symbols-outlined text-primary-600">show_chart</span>
+                        <h2 class="text-base font-bold text-slate-900">Regression Visualization</h2>
                     </div>
-                    <div class="flex items-center gap-4 text-xs">
-                        <div class="flex items-center gap-2">
-                            <span class="size-2 rounded-full bg-primary"></span>
-                            <span class="text-slate-400">Model Fit</span>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <span class="size-2 rounded-full bg-slate-500"></span>
-                            <span class="text-slate-400">Actual Data</span>
-                        </div>
+                    <div class="flex flex-wrap items-center gap-4 text-xs text-slate-500">
+                        <span class="flex items-center gap-1.5">
+                            <span class="size-2.5 rounded-full bg-primary-600"></span>
+                            Model Fit
+                        </span>
+                        <span class="flex items-center gap-1.5">
+                            <span class="size-2.5 rounded-full bg-slate-400"></span>
+                            Actual Data
+                        </span>
                         {% if prediction != None %}
-                        <div class="flex items-center gap-2">
-                            <span class="size-2 rounded-full bg-yellow-400"></span>
-                            <span class="text-slate-400">Your Prediction</span>
-                        </div>
+                        <span class="flex items-center gap-1.5">
+                            <span class="size-2.5 rounded-full bg-amber-500"></span>
+                            Your Prediction
+                        </span>
                         {% endif %}
                     </div>
                 </div>
 
-                <div class="flex-grow min-h-[380px]">
+                <div class="relative w-full rounded-xl border border-slate-200/80 bg-slate-50/70 p-3" style="height: 360px;">
                     <canvas id="polyChart" class="w-full h-full"></canvas>
                 </div>
 
                 <!-- Model Stats -->
-                <div class="flex justify-between mt-6 pt-4 border-t border-slate-800/60 text-sm px-4">
-                    <div class="flex flex-col items-center">
-                        <span class="text-slate-500 mb-1">Mean Squared Error</span>
-                        <span class="font-bold text-slate-200" id="mse-value">—</span>
+                <div class="grid grid-cols-3 gap-3 mt-5">
+                    <div class="bg-slate-50/80 rounded-xl p-3.5 border border-slate-100 text-center">
+                        <p class="text-xs text-slate-500 mb-1">Mean Squared Error</p>
+                        <p class="font-bold font-mono tabular-nums text-sm text-slate-900" id="mse-value">—</p>
                     </div>
-                    <div class="flex flex-col items-center">
-                        <span class="text-slate-500 mb-1">R² Score</span>
-                        <span class="font-bold text-emerald-400" id="r2-value">—</span>
+                    <div class="bg-slate-50/80 rounded-xl p-3.5 border border-slate-100 text-center">
+                        <p class="text-xs text-slate-500 mb-1">R² Score</p>
+                        <p class="font-bold font-mono tabular-nums text-sm text-emerald-600" id="r2-value">—</p>
                     </div>
-                    <div class="flex flex-col items-center">
-                        <span class="text-slate-500 mb-1">Data Points</span>
-                        <span class="font-bold text-slate-200" id="n-value">—</span>
+                    <div class="bg-slate-50/80 rounded-xl p-3.5 border border-slate-100 text-center">
+                        <p class="text-xs text-slate-500 mb-1">Data Points</p>
+                        <p class="font-bold font-mono tabular-nums text-sm text-slate-900" id="n-value">—</p>
                     </div>
                 </div>
-            </div>
+            </section>
         </div>
+    </div>
+</div>
 
-    </main>
+{{ meta_json|json_script:"metaData" }}
+{{ prediction|default_if_none:"null"|json_script:"predictionData" }}
+{{ input_budget|default_if_none:"null"|json_script:"inputBudgetData" }}
+{% endblock %}
 
-    <!-- Footer -->
-    <footer class="mt-auto border-t border-slate-800 bg-background-dark/80 backdrop-blur-sm py-10 px-6">
-        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
-            <div class="flex items-center gap-2">
-                <span class="material-symbols-outlined text-primary">terminal</span>
-                <span class="text-sm font-bold">PredictiveAI System v2.4</span>
-            </div>
-            <div class="flex gap-8 text-sm text-slate-500">
-                <a class="hover:text-primary transition-colors" href="#">Documentation</a>
-                <a class="hover:text-primary transition-colors" href="#">API References</a>
-                <a class="hover:text-primary transition-colors" href="#">Privacy Policy</a>
-                <a class="hover:text-primary transition-colors" href="#">Support</a>
-            </div>
-            <p class="text-sm text-slate-600">© 2024 PredictiveAI Inc. All rights reserved.</p>
-        </div>
-    </footer>
+{% block extra_scripts %}
+<script>
+    (function () {
+        const sampleBtn = document.getElementById('fill-sample-poly');
+        const budgetInput = document.getElementById('budget');
+        if (sampleBtn && budgetInput) {
+            sampleBtn.addEventListener('click', () => {
+                budgetInput.value = '12000';
+                budgetInput.focus();
+            });
+        }
 
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
-    {{ meta_json|json_script:"metaData" }}
-    {{ prediction|default_if_none:"null"|json_script:"predictionData" }}
-    {{ input_budget|default_if_none:"null"|json_script:"inputBudgetData" }}
-    <script>
         const meta = JSON.parse(document.getElementById('metaData').textContent);
         const prediction = JSON.parse(document.getElementById('predictionData').textContent);
         const inputBudget = JSON.parse(document.getElementById('inputBudgetData').textContent);
 
-
-        // Populate stats
-        document.getElementById('r2-value').textContent = meta.r2.toFixed(4);
-        document.getElementById('mse-value').textContent = meta.mse.toFixed(2);
+        document.getElementById('r2-value').textContent = Number(meta.r2).toFixed(4);
+        document.getElementById('mse-value').textContent = Number(meta.mse).toFixed(2);
         document.getElementById('n-value').textContent = meta.n;
-        document.getElementById('r2-card').textContent = meta.r2.toFixed(4);
+        document.getElementById('r2-card').textContent = Number(meta.r2).toFixed(4);
 
-        // Build datasets
         const datasets = [
             {
                 label: 'Model Fit',
                 data: meta.curve,
                 type: 'line',
-                borderColor: '#2b6cee',
-                borderWidth: 3,
+                borderColor: '#2563eb',
+                borderWidth: 2.5,
                 pointRadius: 0,
                 tension: 0.4,
                 fill: false,
@@ -250,21 +169,21 @@
                 label: 'Actual Data',
                 data: meta.points,
                 type: 'scatter',
-                backgroundColor: 'rgba(148,163,184,0.6)',
-                pointRadius: 5,
-                pointHoverRadius: 7,
+                backgroundColor: 'rgba(100, 116, 139, 0.6)',
+                pointRadius: 4.5,
+                pointHoverRadius: 6.5,
             },
         ];
 
         if (prediction !== null && inputBudget !== null) {
             datasets.push({
-                label: 'Your Prediction ⭐',
+                label: 'Your Prediction',
                 data: [{ x: inputBudget, y: prediction }],
                 type: 'scatter',
-                backgroundColor: '#facc15',
-                pointRadius: 10,
+                backgroundColor: '#f59e0b',
+                pointRadius: 9,
                 pointStyle: 'star',
-                borderColor: '#fff',
+                borderColor: '#ffffff',
                 borderWidth: 2,
             });
         }
@@ -278,12 +197,17 @@
                 plugins: {
                     legend: {
                         labels: {
-                            color: '#94a3b8',
-                            font: { family: 'Space Grotesk', size: 11 },
-                            boxWidth: 8,
+                            color: '#475569',
+                            font: { family: 'Plus Jakarta Sans', size: 11 },
+                            boxWidth: 10,
                         }
                     },
                     tooltip: {
+                        backgroundColor: '#ffffff',
+                        titleColor: '#0f172a',
+                        bodyColor: '#334155',
+                        borderColor: '#cbd5e1',
+                        borderWidth: 1,
                         callbacks: {
                             label: c => `Budget: ₹${c.parsed.x.toLocaleString()}, Sales: ₹${c.parsed.y.toLocaleString()}`
                         }
@@ -293,19 +217,19 @@
                     x: {
                         type: 'linear',
                         title: { display: true, text: 'Advertising Budget (₹)', color: '#64748b', font: { size: 11 } },
-                        grid: { color: 'rgba(148,163,184,0.08)' },
+                        grid: { color: '#e2e8f0' },
+                        border: { dash: [4, 4] },
                         ticks: { color: '#64748b', callback: v => '₹' + (v / 1000).toFixed(0) + 'k' },
                     },
                     y: {
                         title: { display: true, text: 'Monthly Sales (₹)', color: '#64748b', font: { size: 11 } },
-                        grid: { color: 'rgba(148,163,184,0.08)' },
-                        ticks: { color: '#64748b', callback: v => '₹' + (v / 1000).toFixed(0) + 'k' },
+                        grid: { color: '#e2e8f0' },
+                        border: { dash: [4, 4] },
+                        ticks: { color: '#64748b', callback: v => '₹' + v.toLocaleString() },
                     }
                 }
             }
         });
-    </script>
-
-</body>
-
-</html>
+    })();
+</script>
+{% endblock %}
